@@ -15,16 +15,26 @@ import RegisterScreen from '../screens/RegisterScreen';
 import DrawerNavigator from './DrawerNavigator';
 
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
   const { usuario, carregando } = useAuth();
+  const { tema } = useTheme();
 
   if (carregando) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#2563EB" />
+      <View
+        style={[
+          styles.loading,
+          { backgroundColor: tema.fundo },
+        ]}
+      >
+        <ActivityIndicator
+          size="large"
+          color={tema.primario}
+        />
       </View>
     );
   }
@@ -34,6 +44,10 @@ export default function AppNavigator() {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
+          contentStyle: {
+            backgroundColor: tema.fundo,
+          },
+          animation: 'fade',
         }}
       >
         {usuario ? (
@@ -51,11 +65,6 @@ export default function AppNavigator() {
             <Stack.Screen
               name="Register"
               component={RegisterScreen}
-              options={{
-                headerShown: true,
-                title: 'Criar conta',
-                headerBackTitle: 'Voltar',
-              }}
             />
           </>
         )}
@@ -69,6 +78,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
   },
 });

@@ -10,6 +10,9 @@ import {
   doc,
   setDoc,
   getDoc,
+  getDocs,
+  deleteDoc,
+  collection,
   serverTimestamp,
 } from 'firebase/firestore';
 
@@ -104,6 +107,118 @@ export async function atualizarPerfil(uid, nome) {
     return true;
   } catch (error) {
     console.error('Erro ao atualizar perfil:', error);
+    throw error;
+  }
+}
+
+// Salvar publicação nos favoritos
+export async function salvarFavorito(post) {
+  try {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+      throw new Error('Usuário não autenticado.');
+    }
+
+    const referencia = doc(
+      db,
+      'usuarios',
+      usuario.uid,
+      'favoritos',
+      String(post.id)
+    );
+
+    await setDoc(referencia, {
+      postId: post.id,
+      userId: post.userId,
+      title: post.title,
+      body: post.body,
+      salvoEm: serverTimestamp(),
+    });
+
+    return true;
+  } catch (error) {
+    console.error('Erro ao salvar favorito:', error);
+    throw error;
+  }
+}
+
+// Remover publicação dos favoritos
+export async function removerFavorito(postId) {
+  try {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+      throw new Error('Usuário não autenticado.');
+    }
+
+    const referencia = doc(
+      db,
+      'usuarios',
+      usuario.uid,
+      'favoritos',
+      String(postId)
+    );
+
+    await deleteDoc(referencia);
+
+    return true;
+  } catch (error) {
+    console.error('Erro ao remover favorito:', error);
+    throw error;
+  }
+}
+
+// Verificar se uma publicação está favoritada
+export async function verificarFavorito(postId) {
+  try {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+      throw new Error('Usuário não autenticado.');
+    }
+
+    const referencia = doc(
+      db,
+      'usuarios',
+      usuario.uid,
+      'favoritos',
+      String(postId)
+    );
+
+    const resultado = await getDoc(referencia);
+
+    return resultado.exists();
+  } catch (error) {
+    console.error('Erro ao verificar favorito:', error);
+    throw error;
+  }
+}
+
+// Listar favoritos do usuário autenticado
+export async function listarFavoritos() {
+  try {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+      throw new Error('Usuário não autenticado.');
+    }
+
+    const referencia = collection(
+      db,
+      'usuarios',
+      usuario.uid,
+      'favoritos'
+    );
+
+    const resultado = await getDocs(referencia);
+
+    return resultado.docs.map((documento) => ({
+      ...documento.data(),
+      id: documento.data().postId,
+    }));
+  } catch (error) {
+    console.error('Erro ao listar favoritos:', error);
     throw error;
   }
 }
