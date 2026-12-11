@@ -15,6 +15,7 @@ import {
 import { User, Mail, Save } from 'lucide-react-native';
 
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 import {
   buscarPerfil,
@@ -23,6 +24,9 @@ import {
 
 export default function ProfileScreen() {
   const { usuario } = useAuth();
+  const { tema } = useTheme();
+
+  const styles = criarEstilos(tema);
 
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
@@ -86,7 +90,10 @@ export default function ProfileScreen() {
   if (carregando) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator
+          size="large"
+          color={tema.primario}
+        />
         <Text style={styles.loadingText}>
           Carregando perfil...
         </Text>
@@ -113,13 +120,14 @@ export default function ProfileScreen() {
         <Text style={styles.label}>Nome completo</Text>
 
         <View style={styles.inputContainer}>
-          <User color="#64748B" size={20} />
+          <User color={tema.textoSecundario} size={20} />
 
           <TextInput
             style={styles.input}
             value={nome}
             onChangeText={setNome}
             placeholder="Seu nome"
+            placeholderTextColor={tema.textoSecundario}
             editable={!salvando}
           />
         </View>
@@ -127,7 +135,7 @@ export default function ProfileScreen() {
         <Text style={styles.label}>E-mail</Text>
 
         <View style={styles.inputContainer}>
-          <Mail color="#64748B" size={20} />
+          <Mail color={tema.textoSecundario} size={20} />
 
           <TextInput
             style={styles.input}
@@ -135,6 +143,7 @@ export default function ProfileScreen() {
             editable={false}
             keyboardType="email-address"
             autoCapitalize="none"
+            placeholderTextColor={tema.textoSecundario}
           />
         </View>
 
@@ -162,88 +171,90 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  content: {
-    flexGrow: 1,
-    padding: 25,
-    alignItems: 'center',
-  },
-  loading: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-  },
-  loadingText: {
-    marginTop: 12,
-    color: '#64748B',
-  },
-  avatar: {
-    width: 95,
-    height: 95,
-    borderRadius: 50,
-    backgroundColor: '#2563EB',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  title: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#1E293B',
-    marginTop: 18,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#64748B',
-    marginTop: 7,
-    marginBottom: 30,
-  },
-  form: {
-    width: '100%',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#334155',
-    marginBottom: 9,
-    marginTop: 17,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 13,
-  },
-  input: {
-    flex: 1,
-    height: 52,
-    marginLeft: 10,
-    color: '#1E293B',
-  },
-  button: {
-    flexDirection: 'row',
-    height: 52,
-    backgroundColor: '#2563EB',
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 30,
-    gap: 10,
-  },
-  buttonDisabled: {
-    opacity: 0.7,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-});
+function criarEstilos(tema) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: tema.fundo,
+    },
+    content: {
+      flexGrow: 1,
+      padding: 25,
+      alignItems: 'center',
+    },
+    loading: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: tema.fundo,
+    },
+    loadingText: {
+      marginTop: 12,
+      color: tema.textoSecundario,
+    },
+    avatar: {
+      width: 95,
+      height: 95,
+      borderRadius: 50,
+      backgroundColor: tema.primario,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 20,
+    },
+    title: {
+      fontSize: 25,
+      fontWeight: 'bold',
+      color: tema.texto,
+      marginTop: 18,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: tema.textoSecundario,
+      marginTop: 7,
+      marginBottom: 30,
+    },
+    form: {
+      width: '100%',
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: tema.texto,
+      marginBottom: 9,
+      marginTop: 17,
+    },
+    inputContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: tema.campo,
+      borderWidth: 1,
+      borderColor: tema.borda,
+      borderRadius: 10,
+      paddingHorizontal: 13,
+    },
+    input: {
+      flex: 1,
+      height: 52,
+      marginLeft: 10,
+      color: tema.texto,
+    },
+    button: {
+      flexDirection: 'row',
+      height: 52,
+      backgroundColor: tema.primario,
+      borderRadius: 10,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 30,
+      gap: 10,
+    },
+    buttonDisabled: {
+      opacity: 0.7,
+    },
+    buttonText: {
+      color: '#FFFFFF',
+      fontSize: 15,
+      fontWeight: 'bold',
+    },
+  });
+}
